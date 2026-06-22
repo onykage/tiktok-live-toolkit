@@ -1,0 +1,6 @@
+{
+  "name": "analytics",
+  "version": "1.0.0",
+  "description": "Track stream sessions, viewer stats, and gift revenue",
+  "main": "index.js"
+}

@@ -1,0 +1,29 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: transparent; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; }
+#chat-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100vh;
+  padding: 8px;
+  gap: 4px;
+}
+.chat-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.chat-message.visible { opacity: 1; transform: translateY(0); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; object-fit: cover; }
+.avatar.placeholder { background: #555; }
+.content { overflow: hidden; }
+.name { color: #69c0ff; font-weight: 600; }
+.text { color: #e0e0e0; word-break: break-word; }

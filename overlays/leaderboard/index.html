@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard</title>
+<link rel="stylesheet" href="style.css">
+<!-- OVERLAY_CONFIG -->
+</head>
+<body>
+<div id="leaderboard">
+  <div class="lb-title" id="lb-title">Top Gifters</div>
+  <div id="lb-list"></div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function() {
+  const cfg = window.__OVERLAY_CONFIG__ || {};
+  const opts = cfg.config || {};
+  const MAX_ENTRIES = opts.maxEntries || 5;
+  const listEl = document.getElementById('lb-list');
+  const titleEl = document.getElementById('lb-title');
+  titleEl.textContent = opts.title || 'Top Gifters';
+
+  const gifters = new Map();
+
+  const socket = io(cfg.socketUrl + '/overlay', {
+    query: { token: cfg.token },
+    transports: ['websocket', 'polling'],
+  });
+
+  socket.on('event', (envelope) => {
+    if (envelope.type === 'tiktok:gift' && envelope.data?.streakEnd) {
+      const d = envelope.data;
+      const key = d.userId || d.username;
+      const existing = gifters.get(key) || { displayName: d.displayName, avatarUrl: d.avatarUrl, diamonds: 0 };
+      existing.diamonds += d.totalDiamonds || 0;
+      existing.displayName = d.displayName;
+      existing.avatarUrl = d.avatarUrl;
+      gifters.set(key, existing);
+      render();
+    }
+
+    if (envelope.type === 'tiktok:room_stats' && envelope.data?.topGifters) {
+      for (const g of envelope.data.topGifters) {
+        const key = g.userId || g.username;
+        gifters.set(key, {
+          displayName: g.displayName || g.username,
+          avatarUrl: '',
+          diamonds: g.coinCount || 0,
+        });
+      }
+      render();
+    }
+  });
+
+  socket.on('test', () => {
+    gifters.set('test1', { displayName: 'TopFan', avatarUrl: '', diamonds: 500 });
+    gifters.set('test2', { displayName: 'GiftKing', avatarUrl: '', diamonds: 300 });
+    gifters.set('test3', { displayName: 'Supporter', avatarUrl: '', diamonds: 100 });
+    render();
+  });
+
+  function render() {
+    const sorted = [...gifters.entries()]
+      .sort((a, b) => b[1].diamonds - a[1].diamonds)
+      .slice(0, MAX_ENTRIES);
+
+    listEl.innerHTML = sorted.map(([, g], i) => {
+      const medals = ['gold', 'silver', 'bronze'];
+      const cls = i < 3 ? 'lb-entry ' + medals[i] : 'lb-entry';
+      return '<div class="' + cls + '">' +
+        '<span class="lb-rank">' + (i + 1) + '</span>' +
+        '<span class="lb-name">' + esc(g.displayName) + '</span>' +
+        '<span class="lb-score">' + g.diamonds + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>

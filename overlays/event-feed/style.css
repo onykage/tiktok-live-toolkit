@@ -1,0 +1,33 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: transparent; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; }
+#feed {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100vh;
+  padding: 8px;
+  gap: 3px;
+}
+.feed-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-left: 2px solid #555;
+}
+.feed-entry.visible { opacity: 1; }
+.feed-icon { font-size: 14px; flex-shrink: 0; }
+.feed-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.type-gift { border-left-color: #ffd700; }
+.type-follow { border-left-color: #2ecc71; }
+.type-like { border-left-color: #ff69b4; }
+.type-share { border-left-color: #3498db; }
+.type-subscribe { border-left-color: #9b59b6; }
+.type-chat { border-left-color: #5865f2; }
+.type-member { border-left-color: #1abc9c; }

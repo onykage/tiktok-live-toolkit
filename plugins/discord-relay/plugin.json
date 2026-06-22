@@ -1,0 +1,6 @@
+{
+  "name": "discord-relay",
+  "version": "1.0.0",
+  "description": "Relay TikTok LIVE events to Discord channels with rich embeds and batching",
+  "main": "index.js"
+}

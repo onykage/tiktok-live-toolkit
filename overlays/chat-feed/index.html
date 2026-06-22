@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat Feed</title>
+<link rel="stylesheet" href="style.css">
+<!-- OVERLAY_CONFIG -->
+</head>
+<body>
+<div id="chat-container"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function() {
+  const cfg = window.__OVERLAY_CONFIG__ || {};
+  const opts = cfg.config || {};
+  const MAX_MESSAGES = opts.maxMessages || 25;
+  const container = document.getElementById('chat-container');
+
+  const socket = io(cfg.socketUrl + '/overlay', {
+    query: { token: cfg.token },
+    transports: ['websocket', 'polling'],
+  });
+
+  socket.on('connect', () => console.log('Chat overlay connected'));
+
+  socket.on('event', (envelope) => {
+    if (envelope.type !== 'tiktok:chat') return;
+    addMessage(envelope.data);
+  });
+
+  socket.on('test', (payload) => {
+    addMessage({ displayName: payload.data?.username || 'Test', comment: payload.data?.message || 'Test message', avatarUrl: '' });
+  });
+
+  function addMessage(data) {
+    const el = document.createElement('div');
+    el.className = 'chat-message';
+    el.innerHTML =
+      (data.avatarUrl ? '<img class="avatar" src="' + escHtml(data.avatarUrl) + '" alt="">' : '<div class="avatar placeholder"></div>') +
+      '<div class="content"><span class="name">' + escHtml(data.displayName) + '</span> ' +
+      '<span class="text">' + escHtml(data.comment) + '</span></div>';
+
+    container.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('visible'));
+
+    while (container.children.length > MAX_MESSAGES) {
+      container.removeChild(container.firstChild);
+    }
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>

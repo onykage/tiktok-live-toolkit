@@ -1,0 +1,6 @@
+{
+  "name": "loyalty",
+  "version": "1.0.0",
+  "description": "Channel points system — viewers earn points for interactions and can redeem rewards",
+  "main": "index.js"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "chatbot",
+  "version": "1.0.0",
+  "description": "Keyword-triggered auto-responses and welcome messages for TikTok LIVE chat",
+  "main": "index.js"
+}

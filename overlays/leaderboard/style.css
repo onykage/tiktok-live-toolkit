@@ -1,0 +1,32 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: transparent; font-family: 'Segoe UI', Tahoma, sans-serif; }
+#leaderboard { padding: 12px; max-width: 320px; }
+.lb-title {
+  color: #ffd700;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  margin-bottom: 8px;
+  text-align: center;
+}
+.lb-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  border-left: 3px solid transparent;
+}
+.lb-entry.gold { border-left-color: #ffd700; }
+.lb-entry.silver { border-left-color: #c0c0c0; }
+.lb-entry.bronze { border-left-color: #cd7f32; }
+.lb-rank { font-weight: 700; color: #999; min-width: 20px; }
+.lb-entry.gold .lb-rank { color: #ffd700; }
+.lb-entry.silver .lb-rank { color: #c0c0c0; }
+.lb-entry.bronze .lb-rank { color: #cd7f32; }
+.lb-name { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { color: #69c0ff; font-weight: 600; }

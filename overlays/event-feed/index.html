@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event Feed</title>
+<link rel="stylesheet" href="style.css">
+<!-- OVERLAY_CONFIG -->
+</head>
+<body>
+<div id="feed"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function() {
+  const cfg = window.__OVERLAY_CONFIG__ || {};
+  const opts = cfg.config || {};
+  const MAX = opts.maxEvents || 15;
+  const feed = document.getElementById('feed');
+
+  const ICONS = {
+    'tiktok:chat': '\u{1F4AC}',
+    'tiktok:gift': '\u{1F381}',
+    'tiktok:follow': '\u{2764}\u{FE0F}',
+    'tiktok:like': '\u{1F497}',
+    'tiktok:share': '\u{1F4E2}',
+    'tiktok:subscribe': '\u{2B50}',
+    'tiktok:member': '\u{1F44B}',
+    'tiktok:question': '\u{2753}',
+    'tiktok:envelope': '\u{1F4E6}',
+    'tiktok:super_fan': '\u{1F451}',
+  };
+
+  const socket = io(cfg.socketUrl + '/overlay', {
+    query: { token: cfg.token },
+    transports: ['websocket', 'polling'],
+  });
+
+  socket.on('event', (envelope) => {
+    const d = envelope.data || {};
+    const icon = ICONS[envelope.type] || '\u{1F514}';
+    let text = '';
+
+    if (envelope.type === 'tiktok:chat') text = esc(d.displayName) + ': ' + esc(d.comment);
+    else if (envelope.type === 'tiktok:gift') text = esc(d.displayName) + ' sent ' + esc(d.giftName) + ' x' + (d.repeatCount || 1);
+    else if (envelope.type === 'tiktok:follow') text = esc(d.displayName) + ' followed';
+    else if (envelope.type === 'tiktok:like') text = esc(d.displayName) + ' sent ' + (d.likeCount || 1) + ' likes';
+    else if (envelope.type === 'tiktok:share') text = esc(d.displayName) + ' shared';
+    else if (envelope.type === 'tiktok:subscribe') text = esc(d.displayName) + ' subscribed';
+    else if (envelope.type === 'tiktok:member') text = esc(d.displayName) + ' joined';
+    else text = envelope.type.split(':')[1] + ': ' + esc(d.displayName || '');
+
+    addEntry(icon, text, envelope.type);
+  });
+
+  function addEntry(icon, text, type) {
+    const el = document.createElement('div');
+    el.className = 'feed-entry type-' + (type || '').replace('tiktok:', '');
+    el.innerHTML = '<span class="feed-icon">' + icon + '</span><span class="feed-text">' + text + '</span>';
+    feed.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('visible'));
+    while (feed.children.length > MAX) feed.removeChild(feed.firstChild);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alert Box</title>
+<link rel="stylesheet" href="style.css">
+<!-- OVERLAY_CONFIG -->
+</head>
+<body>
+<div id="alert-container"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function() {
+  const cfg = window.__OVERLAY_CONFIG__ || {};
+  const container = document.getElementById('alert-container');
+  const queue = [];
+  let showing = false;
+
+  const socket = io(cfg.socketUrl + '/overlay', {
+    query: { token: cfg.token },
+    transports: ['websocket', 'polling'],
+  });
+
+  socket.on('connect', () => console.log('Alert overlay connected'));
+
+  socket.on('alert', (payload) => {
+    queue.push(payload);
+    processQueue();
+  });
+
+  socket.on('test', (payload) => {
+    queue.push({
+      type: 'alert',
+      event: 'test',
+      data: payload.data || { displayName: 'TestUser', message: 'Test alert!' },
+      config: { duration: 4000, animation: 'bounceIn' },
+    });
+    processQueue();
+  });
+
+  socket.on('sound', (payload) => {
+    if (payload.sound) {
+      const audio = new Audio(payload.sound);
+      audio.volume = payload.volume || 0.8;
+      audio.play().catch(() => {});
+    }
+  });
+
+  socket.on('tts', (payload) => {
+    if (!('speechSynthesis' in window)) return;
+    const utter = new SpeechSynthesisUtterance(payload.text);
+    utter.rate = payload.rate || 1.0;
+    utter.volume = payload.volume || 0.8;
+    utter.lang = payload.lang || 'en-US';
+    speechSynthesis.speak(utter);
+  });
+
+  function processQueue() {
+    if (showing || queue.length === 0) return;
+    showing = true;
+    const item = queue.shift();
+    showAlert(item);
+  }
+
+  function showAlert(payload) {
+    const duration = payload.config?.duration || 5000;
+    const data = payload.data || {};
+    const eventType = payload.event || '';
+
+    const el = document.createElement('div');
+    el.className = 'alert alert-' + (payload.config?.animation || 'fadeIn');
+
+    let title = 'Alert';
+    let body = '';
+    if (eventType.includes('gift')) {
+      title = 'Gift Received!';
+      body = '<b>' + esc(data.displayName) + '</b> sent <b>' + esc(data.giftName || 'a gift') + '</b> x' + (data.repeatCount || 1);
+    } else if (eventType.includes('follow')) {
+      title = 'New Follower!';
+      body = '<b>' + esc(data.displayName) + '</b> followed';
+    } else if (eventType.includes('subscribe')) {
+      title = 'New Subscriber!';
+      body = '<b>' + esc(data.displayName) + '</b> subscribed';
+    } else if (eventType.includes('share')) {
+      title = 'Stream Shared!';
+      body = '<b>' + esc(data.displayName) + '</b> shared the stream';
+    } else {
+      body = esc(data.message || data.displayName || JSON.stringify(data).slice(0, 100));
+    }
+
+    el.innerHTML =
+      (data.avatarUrl ? '<img class="alert-avatar" src="' + esc(data.avatarUrl) + '">' : '') +
+      '<div class="alert-content"><div class="alert-title">' + title + '</div>' +
+      '<div class="alert-body">' + body + '</div></div>';
+
+    container.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('visible'));
+
+    setTimeout(() => {
+      el.classList.remove('visible');
+      el.classList.add('hiding');
+      setTimeout(() => {
+        el.remove();
+        showing = false;
+        processQueue();
+      }, 500);
+    }, duration);
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>
