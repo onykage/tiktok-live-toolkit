@@ -20,6 +20,7 @@ import { chatbotRoutes } from "./api/routes/chatbot.js";
 import { loyaltyRoutes } from "./api/routes/loyalty.js";
 import { analyticsRoutes } from "./api/routes/analytics.js";
 import { discordRoutes } from "./api/routes/discord.js";
+import { streamRoutes } from "./api/routes/stream.js";
 
 import { discordMessageAction } from "./engine/builtin-actions/discord-message.js";
 import { discordEmbedAction } from "./engine/builtin-actions/discord-embed.js";
@@ -83,6 +84,7 @@ async function main() {
     loyaltyRoutes,
     analyticsRoutes,
     discordRoutes,
+    streamRoutes,
   ]);
   registerOverlayRoutes(app, overlayRegistry);
 

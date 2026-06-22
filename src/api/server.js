@@ -20,7 +20,7 @@ export async function createApiServer({ config, bus, sourceManager, db }) {
 
   const apiKey = config.apiKeyHash;
   app.addHook("onRequest", async (request, reply) => {
-    if (request.url.startsWith("/overlay/") || request.url.startsWith("/api/system/health")) {
+    if (request.url.startsWith("/overlay/") || request.url.startsWith("/stream/") || request.url.startsWith("/api/system/health")) {
       return;
     }
     if (!request.url.startsWith("/api/")) return;

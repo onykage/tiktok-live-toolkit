@@ -1,8 +1,11 @@
 import {
   ChannelType,
+  EmbedBuilder,
   PermissionFlagsBits,
   SlashCommandBuilder,
   ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   StringSelectMenuBuilder,
 } from "discord.js";
 import { normalizeUsername } from "../../util/sanitize.js";
@@ -12,8 +15,7 @@ import { streamStartEmbed } from "../embeds.js";
 
 export const tiktokCommand = new SlashCommandBuilder()
   .setName("tiktok")
-  .setDescription("Configure TikTok LIVE relays")
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .setDescription("TikTok LIVE tools and relay configuration")
   .addSubcommand((sub) =>
     sub
       .setName("add")
@@ -40,9 +42,17 @@ export const tiktokCommand = new SlashCommandBuilder()
       .setName("status")
       .setDescription("Check connection status")
       .addStringOption((opt) => opt.setName("creator").setDescription("TikTok username (optional)")),
+  )
+  .addSubcommand((sub) =>
+    sub
+      .setName("watch")
+      .setDescription("Get a LIVE stream viewer link via DM")
+      .addStringOption((opt) =>
+        opt.setName("creator").setDescription("TikTok username").setRequired(true),
+      ),
   );
 
-export async function handleTiktokCommand(interaction, { sourceManager }) {
+export async function handleTiktokCommand(interaction, { sourceManager, config }) {
   const action = interaction.options.getSubcommand();
 
   if (action === "list") {
@@ -86,6 +96,56 @@ export async function handleTiktokCommand(interaction, { sourceManager }) {
       const lines = sources.map((s) => `- **@${s.username}**: ${s.status}${s.roomId ? ` (room ${s.roomId})` : ""}`);
       await interaction.reply({ content: lines.join("\n"), ephemeral: true });
     }
+    return;
+  }
+
+  if (action === "watch") {
+    const creatorOpt = interaction.options.getString("creator", true);
+    const watchUsername = normalizeUsername(creatorOpt);
+    const streamUrl = `${config.overlay.publicUrl}/stream/${encodeURIComponent(watchUsername)}`;
+    const tiktokUrl = `https://www.tiktok.com/@${encodeURIComponent(watchUsername)}/live`;
+
+    const embed = new EmbedBuilder()
+      .setColor(0xfe2c55)
+      .setTitle(`Watch @${watchUsername} LIVE`)
+      .setDescription(
+        "Click the button below to open the stream viewer. Use the **⧉** button in the viewer for Picture-in-Picture mode (docks to your desktop corner).\n\n" +
+        "**Tip:** Click the video to unmute.",
+      )
+      .setFooter({ text: "TikTok LIVE Toolkit" })
+      .setTimestamp();
+
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setLabel("Open Stream Viewer")
+        .setStyle(ButtonStyle.Link)
+        .setURL(streamUrl)
+        .setEmoji("📺"),
+      new ButtonBuilder()
+        .setLabel("Open on TikTok")
+        .setStyle(ButtonStyle.Link)
+        .setURL(tiktokUrl),
+    );
+
+    try {
+      await interaction.user.send({ embeds: [embed], components: [row] });
+      await interaction.reply({
+        content: `Sent you a DM with the stream viewer link for **@${watchUsername}**.`,
+        ephemeral: true,
+      });
+    } catch {
+      await interaction.reply({
+        embeds: [embed],
+        components: [row],
+        ephemeral: true,
+      });
+    }
+    return;
+  }
+
+  // add/remove require Manage Guild permission
+  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+    await interaction.reply({ content: "You need **Manage Server** permission to add or remove relays.", ephemeral: true });
     return;
   }
 

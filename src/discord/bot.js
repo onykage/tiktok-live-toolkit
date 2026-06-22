@@ -47,6 +47,7 @@ export class DiscordBot {
           case "tiktok":
             await handleTiktokCommand(interaction, {
               sourceManager: this.sourceManager,
+              config: this.config,
             });
             break;
           case "stats":
